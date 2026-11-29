@@ -176,5 +176,7 @@ export default {
   "zoom.menos": "Alejar",
   "zoom.normal": "Sin zoom",
   "zoom.posicao": "Posición del zoom (arrastra el recuadro)",
-  "zoom.dica": "Arrastra para mover la imagen; usa dos dedos o la rueda del ratón para el zoom"
+  "zoom.dica": "Arrastra para mover la imagen; usa dos dedos o la rueda del ratón para el zoom",
+  "login.senha": "La cámara rechazó el usuario o la contraseña. Revisa la contraseña local de la cámara (la misma de su app) y guarda de nuevo.",
+  "login.bloqueada": "La cámara bloqueó el inicio de sesión de este equipo tras varios intentos fallidos. Desenchufa la cámara 10 segundos, espera unos 2 minutos y guarda de nuevo con la contraseña correcta."
 };

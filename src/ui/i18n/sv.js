@@ -176,5 +176,7 @@ export default {
   "zoom.menos": "Zooma ut",
   "zoom.normal": "Ingen zoom",
   "zoom.posicao": "Zoomposition (dra ramen)",
-  "zoom.dica": "Dra för att flytta bilden; använd två fingrar eller mushjulet för att zooma"
+  "zoom.dica": "Dra för att flytta bilden; använd två fingrar eller mushjulet för att zooma",
+  "login.senha": "Kameran nekade användarnamnet eller lösenordet. Kontrollera kamerans lokala lösenord (samma som i dess app) och spara igen.",
+  "login.bloqueada": "Kameran blockerade inloggningar från den här datorn efter flera felaktiga försök. Dra ur kamerans ström i 10 sekunder, vänta cirka 2 minuter och spara igen med rätt lösenord."
 };

@@ -176,5 +176,7 @@ export default {
   "zoom.menos": "Uitzoomen",
   "zoom.normal": "Geen zoom",
   "zoom.posicao": "Zoompositie (sleep het kader)",
-  "zoom.dica": "Sleep om het beeld te verplaatsen; gebruik twee vingers of het muiswiel om te zoomen"
+  "zoom.dica": "Sleep om het beeld te verplaatsen; gebruik twee vingers of het muiswiel om te zoomen",
+  "login.senha": "De camera heeft de gebruikersnaam of het wachtwoord geweigerd. Controleer het lokale wachtwoord van de camera (hetzelfde als in de app) en sla opnieuw op.",
+  "login.bloqueada": "De camera heeft aanmeldingen van deze computer geblokkeerd na meerdere foute pogingen. Haal de stekker 10 seconden uit de camera, wacht ongeveer 2 minuten en sla opnieuw op met het juiste wachtwoord."
 };

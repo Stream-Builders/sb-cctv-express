@@ -176,5 +176,7 @@ export default {
   "zoom.menos": "Verkleinern",
   "zoom.normal": "Kein Zoom",
   "zoom.posicao": "Zoomposition (Rahmen ziehen)",
-  "zoom.dica": "Ziehen, um das Bild zu verschieben; mit zwei Fingern oder dem Mausrad zoomen"
+  "zoom.dica": "Ziehen, um das Bild zu verschieben; mit zwei Fingern oder dem Mausrad zoomen",
+  "login.senha": "Die Kamera hat Benutzername oder Passwort abgelehnt. Prüfen Sie das lokale Passwort der Kamera (dasselbe wie in ihrer App) und speichern Sie erneut.",
+  "login.bloqueada": "Die Kamera hat Anmeldungen von diesem Computer nach mehreren Fehlversuchen gesperrt. Trennen Sie die Kamera 10 Sekunden vom Strom, warten Sie etwa 2 Minuten und speichern Sie erneut mit dem richtigen Passwort."
 };

@@ -176,5 +176,7 @@ export default {
   "zoom.menos": "Dézoomer",
   "zoom.normal": "Sans zoom",
   "zoom.posicao": "Position du zoom (faites glisser le cadre)",
-  "zoom.dica": "Faites glisser pour déplacer l’image ; utilisez deux doigts ou la molette pour zoomer"
+  "zoom.dica": "Faites glisser pour déplacer l’image ; utilisez deux doigts ou la molette pour zoomer",
+  "login.senha": "La caméra a refusé l'utilisateur ou le mot de passe. Vérifiez le mot de passe local de la caméra (le même que dans son app) et enregistrez à nouveau.",
+  "login.bloqueada": "La caméra a bloqué les connexions de cet ordinateur après plusieurs tentatives erronées. Débranchez la caméra 10 secondes, attendez environ 2 minutes et enregistrez à nouveau avec le bon mot de passe."
 };

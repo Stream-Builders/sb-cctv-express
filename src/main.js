@@ -144,6 +144,20 @@ function dvripAberta(ip) {
   });
 }
 
+/** 'senha' ou 'bloqueada' quando a Xiongmai recusa o login; null quando entra ou não responde (câmera desligada salva igual). */
+async function loginXiongmaiRecusado(ip, usuario, senha) {
+  const { Dvrip } = require('./controle/dvrip');
+  const d = new Dvrip({ ip, porta: 34567, usuario, senha });
+  try {
+    await Promise.race([d.entrar(), new Promise((_, n) => setTimeout(() => n(new Error('tempo')), 6000))]);
+    return null;
+  } catch (e) {
+    return e.codigo || null;
+  } finally {
+    try { d.sock?.destroy(); } catch { /* já fechada */ }
+  }
+}
+
 /** Os nomes das lentes pela DVRIP: pela conexão de controle (tipo Xiongmai) ou por uma conexão só para perguntar. */
 async function titulosDasLentes(c) {
   if (c.tipo === 'xiongmai') return controle.canais(c.id);
@@ -212,6 +226,13 @@ ipcMain.handle('cameras:salvar', async (_e, dados) => {
       const achado = await require('./controle/rtsp').descobrir({ ip: dados.ip, porta: dados.porta, usuario: dados.usuario || 'admin', senha, canal: dados.canal || 1 });
       if (achado.url) dados = { ...dados, url: achado.url };
     }
+  }
+  // Xiongmai: confere o login uma vez antes de salvar; senha errada ou câmera bloqueada voltam para o formulário em vez de
+  // virar tentativas a cada minuto, que mantêm o bloqueio da câmera
+  if (dados.tipo === 'xiongmai' && dados.ip) {
+    const senha = dados.senha || (dados.id ? cameras.senhaDe(dados.id) : '');
+    const motivo = await loginXiongmaiRecusado(dados.ip, dados.usuario || 'admin', senha);
+    if (motivo) throw new Error(`login.${motivo}`);
   }
   const id = cameras.salvar(dados);
   await completarLentes();

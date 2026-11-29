@@ -176,5 +176,7 @@ export default {
   "zoom.menos": "Diminuir o zoom",
   "zoom.normal": "Sem zoom",
   "zoom.posicao": "Posição do zoom (arraste o quadro)",
-  "zoom.dica": "Arraste para mover a imagem; use dois dedos ou a roda do mouse para o zoom"
+  "zoom.dica": "Arraste para mover a imagem; use dois dedos ou a roda do mouse para o zoom",
+  "login.senha": "A câmera recusou o usuário ou a senha. Confira a senha local da câmera (a mesma do app dela) e salve de novo.",
+  "login.bloqueada": "A câmera bloqueou o login deste computador depois de várias tentativas erradas. Tire a câmera da tomada por 10 segundos, espere uns 2 minutos e salve de novo com a senha certa."
 };

@@ -175,5 +175,7 @@ export default {
   "zoom.menos": "Oddal",
   "zoom.normal": "Bez zoomu",
   "zoom.posicao": "Pozycja zoomu (przeciągnij ramkę)",
-  "zoom.dica": "Przeciągnij, aby przesunąć obraz; użyj dwóch palców lub kółka myszy, aby przybliżyć"
+  "zoom.dica": "Przeciągnij, aby przesunąć obraz; użyj dwóch palców lub kółka myszy, aby przybliżyć",
+  "login.senha": "Kamera odrzuciła nazwę użytkownika lub hasło. Sprawdź lokalne hasło kamery (to samo co w jej aplikacji) i zapisz ponownie.",
+  "login.bloqueada": "Kamera zablokowała logowanie z tego komputera po kilku błędnych próbach. Odłącz kamerę od zasilania na 10 sekund, odczekaj około 2 minut i zapisz ponownie z poprawnym hasłem."
 };

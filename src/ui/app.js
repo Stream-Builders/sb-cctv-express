@@ -966,7 +966,9 @@ form.addEventListener('submit', async (e) => {
     // o motor reinicia com a câmera nova: dá um instante para ele subir
     setTimeout(carregar, 800);
   } catch (err) {
-    $('formulario-aviso').textContent = String(err.message || err);
+    const msg = String(err.message || err);
+    const motivo = msg.match(/\blogin\.(senha|bloqueada)\b/);
+    $('formulario-aviso').textContent = motivo ? t(`login.${motivo[1]}`) : msg;
   }
 });
 $('remover').addEventListener('click', async () => {

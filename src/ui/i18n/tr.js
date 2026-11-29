@@ -175,5 +175,7 @@ export default {
   "zoom.menos": "Uzaklaştır",
   "zoom.normal": "Yakınlaştırma yok",
   "zoom.posicao": "Yakınlaştırma konumu (çerçeveyi sürükleyin)",
-  "zoom.dica": "Görüntüyü taşımak için sürükleyin; yakınlaştırmak için iki parmak veya fare tekerleğini kullanın"
+  "zoom.dica": "Görüntüyü taşımak için sürükleyin; yakınlaştırmak için iki parmak veya fare tekerleğini kullanın",
+  "login.senha": "Kamera kullanıcı adını veya şifreyi reddetti. Kameranın yerel şifresini (uygulamasındakiyle aynı) kontrol edip yeniden kaydedin.",
+  "login.bloqueada": "Kamera, birkaç hatalı denemeden sonra bu bilgisayarın girişlerini engelledi. Kamerayı 10 saniye fişten çekin, yaklaşık 2 dakika bekleyin ve doğru şifreyle yeniden kaydedin."
 };

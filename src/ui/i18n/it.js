@@ -176,5 +176,7 @@ export default {
   "zoom.menos": "Riduci",
   "zoom.normal": "Senza zoom",
   "zoom.posicao": "Posizione dello zoom (trascina il riquadro)",
-  "zoom.dica": "Trascina per spostare l’immagine; usa due dita o la rotella del mouse per lo zoom"
+  "zoom.dica": "Trascina per spostare l’immagine; usa due dita o la rotella del mouse per lo zoom",
+  "login.senha": "La telecamera ha rifiutato utente o password. Controlla la password locale della telecamera (la stessa della sua app) e salva di nuovo.",
+  "login.bloqueada": "La telecamera ha bloccato gli accessi da questo computer dopo diversi tentativi errati. Scollega la telecamera per 10 secondi, attendi circa 2 minuti e salva di nuovo con la password corretta."
 };

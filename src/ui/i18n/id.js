@@ -175,5 +175,7 @@ export default {
   "zoom.menos": "Perkecil",
   "zoom.normal": "Tanpa zoom",
   "zoom.posicao": "Posisi zoom (seret bingkai)",
-  "zoom.dica": "Seret untuk menggeser gambar; gunakan dua jari atau roda mouse untuk zoom"
+  "zoom.dica": "Seret untuk menggeser gambar; gunakan dua jari atau roda mouse untuk zoom",
+  "login.senha": "Kamera menolak nama pengguna atau kata sandi. Periksa kata sandi lokal kamera (sama dengan di aplikasinya) lalu simpan lagi.",
+  "login.bloqueada": "Kamera memblokir login dari komputer ini setelah beberapa percobaan yang salah. Cabut daya kamera selama 10 detik, tunggu sekitar 2 menit, lalu simpan lagi dengan kata sandi yang benar."
 };

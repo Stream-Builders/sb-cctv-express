@@ -74,7 +74,12 @@ class Dvrip {
     const { sessao, json } = await this.enviar(MSG.LOGIN, {
       EncryptType: 'MD5', LoginType: 'DVRIP-Web', PassWord: hashSofia(this.senha), UserName: this.usuario,
     });
-    if (json.Ret !== 100) throw new Error(json.Ret === 203 ? 'usuário ou senha incorretos' : `login recusado (${json.Ret})`);
+    if (json.Ret !== 100) {
+      const erro = new Error(json.Ret === 203 ? 'usuário ou senha incorretos' : `login recusado (${json.Ret})`);
+      // 203: senha errada; 205 e 206: a câmera bloqueou o login depois de tentativas erradas (29/11, a .182 recusava até o admin)
+      erro.codigo = json.Ret === 203 ? 'senha' : json.Ret === 205 || json.Ret === 206 ? 'bloqueada' : null;
+      throw erro;
+    }
     this.sessao = sessao || parseInt(json.SessionID, 16) || 0;
     this.info = json;
     return json;

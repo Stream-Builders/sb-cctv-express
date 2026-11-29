@@ -176,5 +176,7 @@ export default {
   "zoom.menos": "Zoom out",
   "zoom.normal": "No zoom",
   "zoom.posicao": "Zoom position (drag the frame)",
-  "zoom.dica": "Drag to move the image; use two fingers or the mouse wheel to zoom"
+  "zoom.dica": "Drag to move the image; use two fingers or the mouse wheel to zoom",
+  "login.senha": "The camera rejected the username or password. Check the camera's local password (the same one its app uses) and save again.",
+  "login.bloqueada": "The camera blocked logins from this computer after several wrong attempts. Unplug the camera for 10 seconds, wait about 2 minutes and save again with the right password."
 };

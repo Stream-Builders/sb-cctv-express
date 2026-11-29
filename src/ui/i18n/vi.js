@@ -175,5 +175,7 @@ export default {
   "zoom.menos": "Thu nhỏ",
   "zoom.normal": "Không thu phóng",
   "zoom.posicao": "Vị trí thu phóng (kéo khung)",
-  "zoom.dica": "Kéo để di chuyển hình; dùng hai ngón tay hoặc con lăn chuột để thu phóng"
+  "zoom.dica": "Kéo để di chuyển hình; dùng hai ngón tay hoặc con lăn chuột để thu phóng",
+  "login.senha": "Camera đã từ chối tên người dùng hoặc mật khẩu. Hãy kiểm tra mật khẩu cục bộ của camera (giống trong ứng dụng của nó) rồi lưu lại.",
+  "login.bloqueada": "Camera đã chặn đăng nhập từ máy tính này sau nhiều lần thử sai. Rút điện camera 10 giây, đợi khoảng 2 phút rồi lưu lại với mật khẩu đúng."
 };
