@@ -76,6 +76,8 @@ object Nal {
 /** O decodificador de vídeo de um quadro do mosaico, desenhando na superfície dele. */
 class Decodificador(
   private val superficie: Surface,
+  /** tela cheia (vídeo principal): só ele pede prioridade de tempo real; os do mosaico dividem o decodificador */
+  private val tempoReal: Boolean,
   private val aoTamanho: (Int, Int) -> Unit,
   private val aoQuadro: () -> Unit,
 ) {
@@ -94,7 +96,8 @@ class Decodificador(
       configurar(mime, dado)
     }
     val c = codec ?: return
-    val i = c.dequeueInputBuffer(30_000)
+    // espera curta: a linha de rede não pode ficar parada esperando o decodificador (o ao vivo descarta e segue)
+    val i = c.dequeueInputBuffer(5_000)
     if (i < 0) return // cheio: ao vivo, o quadro fica de fora
     val b = c.getInputBuffer(i) ?: return
     b.clear()
@@ -104,7 +107,9 @@ class Decodificador(
   }
 
   private fun configurar(mime: String, chave: ByteArray) {
-    val f = MediaFormat.createVideoFormat(mime, 1920, 1080)
+    // o tamanho é só a reserva inicial (o decodificador lê o real do SPS): o mosaico reserva pouco, senão o aparelho
+    // esgota as instâncias de decodificador e as câmeras ficam caindo e voltando
+    val f = if (tempoReal) MediaFormat.createVideoFormat(mime, 1920, 1080) else MediaFormat.createVideoFormat(mime, 1280, 720)
     // os conjuntos de parâmetros do quadro-chave vão como configuração inicial (csd)
     val ps = Nal.separar(chave).filter { Nal.eParametro(mime, Nal.tipo(mime, chave[it.first])) }
     fun junta(lista: List<Pair<Int, Int>>) = lista.fold(ByteArray(0)) { a, (de, ate) -> a + Nal.INICIO + chave.copyOfRange(de, ate) }
@@ -118,8 +123,8 @@ class Decodificador(
         f.setByteBuffer("csd-1", java.nio.ByteBuffer.wrap(junta(pps)))
       }
     }
-    f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 4 * 1024 * 1024)
-    f.setInteger(MediaFormat.KEY_PRIORITY, 0) // tempo real
+    f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, if (tempoReal) 4 * 1024 * 1024 else 1024 * 1024)
+    f.setInteger(MediaFormat.KEY_PRIORITY, if (tempoReal) 0 else 1)
     if (Build.VERSION.SDK_INT >= 30) f.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
     val c = MediaCodec.createDecoderByType(mime)
     c.configure(f, superficie, null, 0)
@@ -148,8 +153,8 @@ class Decodificador(
           }
         }
       }
-    } catch (e: Exception) {
-      if (ativo) erro = e
+    } catch (e: Throwable) {
+      if (ativo) erro = e as? Exception ?: RuntimeException(e)
     }
   }
 

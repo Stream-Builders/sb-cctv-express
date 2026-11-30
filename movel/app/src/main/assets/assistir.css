@@ -4,6 +4,10 @@ html, body { margin: 0; height: 100%; background: transparent; color: #EFE6D0; f
 body { display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
 [hidden] { display: none !important; }
 .sb-btn { --sb-h: 2.4rem; }
+/* esta tela fica por cima dos vídeos: nada que se mexa sozinho nem filtro de sombra, senão o celular redesenha a tela
+   inteira (e recompõe todos os vídeos) a cada quadro, e o ao vivo cai de FPS */
+.sb-btn, .sb-btn:is(:hover, :focus-visible, [data-focused='true'], [data-lit='true']) { --sb-btn-rest-filter: none; --sb-btn-lit-filter: none; filter: none !important; }
+.sb-btn__gloss::after, .sb-btn::before, .sb-btn::after { animation: none !important; }
 
 .topo { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; background: #07080a; }
 .marca { font-weight: 800; font-size: 15px; letter-spacing: .02em; }

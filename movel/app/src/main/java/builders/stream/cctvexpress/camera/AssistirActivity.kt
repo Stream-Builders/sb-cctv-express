@@ -27,6 +27,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.concurrent.thread
 
+/** linha de fundo que nunca derruba o app: um erro de rede ou de câmera fica só naquela tarefa */
+private fun emFundo(nome: String = "fundo", bloco: () -> Unit) = thread(name = nome) { try { bloco() } catch (_: Throwable) {} }
+
 class AssistirActivity : Activity() {
 
   private companion object {
@@ -114,7 +117,7 @@ class AssistirActivity : Activity() {
       desde = System.currentTimeMillis()
       val g = ++geracao
       val audio = Som()
-      val dec = Decodificador(sup, { w, h ->
+      val dec = Decodificador(sup, principalPedido, { w, h ->
         principal.post {
           if (g == geracao) {
             proporcao = w.toFloat() / h
@@ -138,10 +141,10 @@ class AssistirActivity : Activity() {
       trabalho = thread(name = "camera") {
         // a conexão anterior solta a superfície antes desta usar (duas no mesmo lugar o Android recusa)
         anterior?.join(3000)
-        try { f.rodar() } catch (_: Exception) {} finally {
-          f.parar()
-          dec.soltar()
-          audio.soltar()
+        try { f.rodar() } catch (_: Throwable) {} finally {
+          try { f.parar() } catch (_: Throwable) {}
+          try { dec.soltar() } catch (_: Throwable) {}
+          try { audio.soltar() } catch (_: Throwable) {}
         }
         principal.post { if (g == geracao) { trabalho = null; fonte = null; falhou() } }
       }
@@ -174,9 +177,7 @@ class AssistirActivity : Activity() {
     fun soltar() {
       principal.removeCallbacks(religar)
       agendado = false
-      val t = trabalho
       parar()
-      t?.join(1000)
       palco.removeView(caixa)
     }
 
@@ -187,13 +188,15 @@ class AssistirActivity : Activity() {
 
     override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {}
 
+    // a superfície só é solta depois que a linha da câmera (e o decodificador que desenha nela) terminou: soltar antes
+    // derruba o app em vários aparelhos. A espera fica fora da linha principal.
     override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
       val t = trabalho
+      val s = superficie
       parar()
-      t?.join(1000)
-      superficie?.release()
       superficie = null
-      return true
+      emFundo("soltar") { t?.join(5000); s?.release(); st.release() }
+      return false
     }
 
     /** cada quadro que chega à tela: a câmera está ao vivo */
@@ -326,9 +329,9 @@ class AssistirActivity : Activity() {
    * pergunta a cada uma, fora da tela, e o quadro dela reconecta com o endereço novo.
    */
   private fun resolverPendentes() {
-    thread {
+    emFundo {
       for (c in cameras.ler().filter { cameras.precisaResolver(it) }) {
-        val r = cameras.resolver(c)
+        val r = try { cameras.resolver(c) } catch (_: Exception) { continue }
         if (r.optBoolean("ok")) principal.post { quadros.remove(c.optString("id"))?.soltar(); aplicarLayout(ultimoLayout); chamarTela("recarregar", "") }
       }
     }
@@ -336,7 +339,7 @@ class AssistirActivity : Activity() {
 
   private fun importarCom(senha: String) {
     val texto = textoImportado ?: return
-    thread {
+    emFundo {
       val r = try {
         val conteudo = Arquivo.ler(texto, senha)
         textoImportado = null
@@ -357,7 +360,7 @@ class AssistirActivity : Activity() {
       principal.post { quadros[id]?.apply { zoom = z.toFloat(); zx = x.toFloat(); zy = y.toFloat(); aplicarZoom() } }
     }
     @JavascriptInterface fun salvar(json: String) {
-      thread {
+      emFundo {
         val r = try { cameras.salvar(JSONObject(json)) } catch (_: Exception) { JSONObject().put("erro", "caminho") }
         chamarTela("salvo", r.toString())
         // o endereço pode ter mudado: o quadro reconecta
@@ -369,7 +372,7 @@ class AssistirActivity : Activity() {
       principal.post { quadros.remove(id)?.soltar() }
     }
     @JavascriptInterface fun detectar() {
-      thread {
+      emFundo {
         val ja = cameras.ler().map { it.optString("ip") }.toSet()
         val lista = Descoberta.detectar(this@AssistirActivity)
         for (k in 0 until lista.length()) lista.getJSONObject(k).let { it.put("jaAdicionada", it.optString("ip") in ja) }
@@ -377,7 +380,7 @@ class AssistirActivity : Activity() {
       }
     }
     @JavascriptInterface fun exportar(senha: String) {
-      thread {
+      emFundo {
         val conteudo = JSONObject().put("origem", "android").put("criado", java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.US).format(java.util.Date()))
           .put("cameras", cameras.paraExportar(comSenha = senha.isNotEmpty()))
         exportando = Arquivo.montar(conteudo, senha)
