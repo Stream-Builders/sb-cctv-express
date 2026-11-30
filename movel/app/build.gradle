@@ -10,8 +10,8 @@ android {
     applicationId = 'builders.stream.cctvexpress.camera'
     minSdk = 24
     targetSdk = 37
-    versionCode = 15
-    versionName = '0.5.3'
+    versionCode = 16
+    versionName = '0.5.4'
   }
   buildTypes {
     release {

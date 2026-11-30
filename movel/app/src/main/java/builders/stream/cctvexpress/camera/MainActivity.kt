@@ -65,6 +65,15 @@ class MainActivity : Activity(), ConnectChecker {
       relogio.postDelayed(this, 1000 - System.currentTimeMillis() % 1000)
     }
   }
+  private fun pedirQuadroChave() { try { stream?.takeIf { it.isStreaming }?.requestKeyframe() } catch (_: Throwable) {} }
+
+  // com alguém assistindo, um quadro-chave a cada 2 s: o computador que perdeu a imagem volta sozinho em até 2 s
+  private val chaveRegular = object : Runnable {
+    override fun run() {
+      try { if ((stream?.getStreamClient()?.getNumClients() ?: 0) > 0) pedirQuadroChave() } catch (_: Throwable) {}
+      relogio.postDelayed(this, 2000)
+    }
+  }
   private lateinit var tela: SurfaceView
   private lateinit var cortina: TextView
 
@@ -201,6 +210,19 @@ class MainActivity : Activity(), ConnectChecker {
     } catch (_: IllegalArgumentException) { false }
     if (!ok) { Toast.makeText(this, R.string.falha, Toast.LENGTH_LONG).show(); return }
     stream = s
+    // quem conecta (ou reconecta) só monta a imagem a partir de um quadro-chave: pede um na hora e mais dois logo depois,
+    // sem esperar o intervalo do codificador (que alguns celulares estendem com pouca luz e a taxa de quadros baixa)
+    s.getStreamClient().setClientListener(object : com.pedro.rtspserver.server.ClientListener {
+      override fun onClientConnected(client: com.pedro.rtspserver.server.ServerClient) {
+        pedirQuadroChave()
+        relogio.postDelayed({ pedirQuadroChave() }, 500)
+        relogio.postDelayed({ pedirQuadroChave() }, 1500)
+        mostrarEstado()
+      }
+      override fun onClientDisconnected(client: com.pedro.rtspserver.server.ServerClient) { mostrarEstado() }
+      override fun onClientNewBitrate(bitrate: Long, client: com.pedro.rtspserver.server.ServerClient) {}
+    })
+    relogio.post(chaveRegular)
     if (dataHoraLigada()) definirDataHora(true)
     tela.holder.addCallback(object : SurfaceHolder.Callback {
       override fun surfaceCreated(holder: SurfaceHolder) { if (!s.isOnPreview) s.startPreview(tela) }
@@ -291,6 +313,7 @@ class MainActivity : Activity(), ConnectChecker {
   override fun onDestroy() {
     super.onDestroy()
     relogio.removeCallbacks(tique)
+    relogio.removeCallbacks(chaveRegular)
     try { travaWifi?.release() } catch (_: Exception) {}
     try { travaCpu?.release() } catch (_: Exception) {}
     controle?.parar()
