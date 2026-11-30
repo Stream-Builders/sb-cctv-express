@@ -132,11 +132,11 @@ class AssistirActivity : Activity() {
         override fun aac(quadro: ByteArray, taxa: Int, canais: Int, config: ByteArray) { if (som) audio.aac(quadro, taxa, canais, config) }
         override val comSom get() = som
       }
-      val f: Fonte = when (p) {
+      val f: Fonte = try { when (p) {
         // o som só é pedido à câmera na tela cheia (no mosaico, o celular não gasta rede com ele)
         is Cameras.Plano.Rtsp -> FonteRtsp(p.url, destino, principalPedido)
         is Cameras.Plano.Dvrip -> FonteDvrip(p.ip, p.porta, p.usuario, p.senha, p.canal, p.principal, destino)
-      }
+      } } catch (_: Throwable) { dec.soltar(); audio.soltar(); falhou(); return }
       fonte = f
       trabalho = thread(name = "camera") {
         // a conexão anterior solta a superfície antes desta usar (duas no mesmo lugar o Android recusa)
@@ -227,6 +227,7 @@ class AssistirActivity : Activity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    Registro.instalar(this)
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     cameras = Cameras(this)
     palco = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }

@@ -21,9 +21,11 @@ class Controle(private val porta: Int, usuario: String, senha: String, private v
         val s = ServerSocket().apply { reuseAddress = true; bind(java.net.InetSocketAddress(porta)) }.also { servidor = it }
         while (!s.isClosed) {
           val c = try { s.accept() } catch (_: Exception) { break }
-          thread(isDaemon = true) { atender(c) }
+          // um pedido que cai no meio (o computador reconectando, a rede piscando, o tempo esgotado) termina só esse
+          // pedido: exceção solta numa linha de fundo fecha o app inteiro no Android
+          thread(isDaemon = true) { try { atender(c) } catch (_: Throwable) { try { c.close() } catch (_: Exception) {} } }
         }
-      } catch (_: Exception) { /* porta ocupada: o celular segue como câmera, só sem o controle */ }
+      } catch (_: Throwable) { /* porta ocupada: o celular segue como câmera, só sem o controle */ }
     }
   }
 

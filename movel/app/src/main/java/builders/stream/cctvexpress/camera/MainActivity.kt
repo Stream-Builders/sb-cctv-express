@@ -77,6 +77,7 @@ class MainActivity : Activity(), ConnectChecker {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    Registro.instalar(this)
     // a câmera fica ligada como uma câmera de verdade: a tela não apaga enquanto o app está aberto
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     segurarRede()
@@ -104,12 +105,14 @@ class MainActivity : Activity(), ConnectChecker {
   /** acende ou apaga a lanterna; vale para o botão da tela e para o pedido do computador */
   fun definirLuz(acesa: Boolean): Boolean {
     val fonte = stream?.videoSource as? Camera2Source ?: return false
-    try { if (acesa) fonte.enableLantern() else fonte.disableLantern() } catch (_: Exception) { /* câmera sem lanterna */ }
+    try { if (acesa) fonte.enableLantern() else fonte.disableLantern() } catch (_: Throwable) { /* câmera sem lanterna */ }
     runOnUiThread { mostrarEstado() }
     return lanternaAcesa()
   }
 
-  fun estadoJson(): String {
+  fun estadoJson(): String = try { montarEstado() } catch (_: Throwable) { JSONObject().put("aoVivo", false).put("luz", false).put("ajuda", "").put("endereco", "").put("credenciais", "").toString() }
+
+  private fun montarEstado(): String {
     val s = stream
     val aoVivo = s?.isStreaming == true
     var ajudaTxt = getString(R.string.parado_ajuda)

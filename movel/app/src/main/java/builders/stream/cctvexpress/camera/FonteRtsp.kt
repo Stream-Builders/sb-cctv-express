@@ -25,16 +25,30 @@ class FonteRtsp(endereco: String, private val destino: Destino, private val comA
   private val usuario: String
   private val senha: String
   private val url: String
+  /** endereço que não deu para ler: a falha fica para rodar() (na linha da câmera), nunca na criação (linha da tela) */
+  private val invalido: Boolean
 
   init {
-    val m = Regex("^rtsp://(?:([^:@/]*)(?::([^@/]*))?@)?([^:/?#]+)(?::(\\d+))?(.*)$", RegexOption.IGNORE_CASE).find(endereco.trim())
-      ?: throw IOException("endereço")
-    fun dec(s: String) = URLDecoder.decode(s.replace("+", "%2B"), "UTF-8")
-    usuario = dec(m.groupValues[1])
-    senha = dec(m.groupValues[2])
-    host = m.groupValues[3]
-    porta = m.groupValues[4].toIntOrNull() ?: 554
-    url = "rtsp://$host:$porta${m.groupValues[5].ifEmpty { "/" }}"
+    // lido à mão, não por uma expressão só: a senha digitada pode ter @, :, / ou % (a câmera aceita; a leitura não pode
+    // derrubar o app). O usuário e a senha vão até o ÚLTIMO @ antes do endereço da câmera.
+    val e = endereco.trim().replace(Regex("^rtsp://", RegexOption.IGNORE_CASE), "")
+    var arroba = -1
+    var k = e.lastIndexOf('@')
+    while (k >= 0) {
+      if (Regex("""^[A-Za-z0-9.\-]+(:\d+)?(/|\?|$)""").containsMatchIn(e.substring(k + 1))) { arroba = k; break }
+      k = if (k == 0) -1 else e.lastIndexOf('@', k - 1)
+    }
+    val info = if (arroba >= 0) e.substring(0, arroba) else ""
+    val resto = if (arroba >= 0) e.substring(arroba + 1) else e
+    val m = Regex("""^([^:/?#]+)(?::(\d+))?(.*)$""").find(resto)
+    fun dec(x: String) = try { URLDecoder.decode(x.replace("+", "%2B"), "UTF-8") } catch (_: Exception) { x }
+    val dois = info.indexOf(':')
+    usuario = dec(if (dois >= 0) info.substring(0, dois) else info)
+    senha = dec(if (dois >= 0) info.substring(dois + 1) else "")
+    invalido = m == null
+    host = m?.groupValues?.get(1) ?: ""
+    porta = m?.groupValues?.get(2)?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 554
+    url = "rtsp://$host:$porta${(m?.groupValues?.get(3) ?: "").ifEmpty { "/" }}"
   }
 
   private val socket = Socket()
@@ -66,6 +80,7 @@ class FonteRtsp(endereco: String, private val destino: Destino, private val comA
   }
 
   override fun rodar() {
+    if (invalido) throw IOException("endereço")
     socket.connect(InetSocketAddress(host, porta), 6000)
     // sem nada da câmera por 10 s: a conexão morreu (a fonte cai e o quadro reconecta)
     socket.soTimeout = 10_000

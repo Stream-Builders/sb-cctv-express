@@ -23,12 +23,16 @@ class InicioActivity : Activity() {
   private lateinit var tela: WebView
   private val principal = Handler(Looper.getMainLooper())
   private var seguiu = false
+  private var aviso: android.app.AlertDialog? = null
   private val prefs by lazy { getSharedPreferences("inicio", MODE_PRIVATE) }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    Registro.instalar(this)
     tela = Web.criar(this, Ponte(), "Inicio", "inicio.html", Color.rgb(7, 8, 10))
     setContentView(tela)
+    // o app fechou sozinho da última vez: mostra o erro (com Copiar) para a pessoa mandar ao suporte
+    aviso = Registro.mostrarSeHouver(this)
     // trava nativa: se a página nem carregar, a abertura não prende o app
     principal.postDelayed({ aberturaTerminou() }, 12_000)
   }
@@ -45,6 +49,8 @@ class InicioActivity : Activity() {
 
   private fun abrir(modo: String) {
     if (seguiu) return
+    // com o aviso de falha aberto, o modo só abre depois que a pessoa fechar o aviso
+    aviso?.takeIf { it.isShowing }?.let { a -> a.setOnDismissListener { aviso = null; abrir(modo) }; return }
     seguiu = true
     prefs.edit().putString("modo", modo).apply()
     val destino = if (modo == "assistir") AssistirActivity::class.java else MainActivity::class.java
