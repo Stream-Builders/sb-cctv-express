@@ -83,7 +83,7 @@
     "minimatch": "11.0.31"
   },
   "dependencies": {
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "license": "MIT",
   "repository": "github:Stream-Builders/sb-cctv-express",
